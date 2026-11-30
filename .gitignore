@@ -2,3 +2,9 @@ build/
 dist/
 .theos/
 packages/
+appstore/build/
+appstore/*.xcodeproj/
+appstore/Payload/
+appstore/*.ipa
+appstore/build.log
+appstore/Fatorati/Info.plist
