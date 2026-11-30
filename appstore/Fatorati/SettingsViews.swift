@@ -86,7 +86,7 @@ struct RechargeView: View {
         Form {
             Section(header: Text(m.t("chooseCompany"))) {
                 Picker(m.t("chooseCompany"), selection: $m.s.company) {
-                    ForEach(AppModel.companies, id: \.key) { c in Text(m.t(c.key)).tag(c.key) }
+                    ForEach(AppModel.companies.map { $0.key }, id: \.self) { k in Text(m.t(k)).tag(k) }
                 }
                 .pickerStyle(.segmented)
             }

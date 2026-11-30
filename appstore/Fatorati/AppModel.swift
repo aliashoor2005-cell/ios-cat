@@ -353,17 +353,17 @@ final class AppModel: ObservableObject {
 
     func printInvoice() {
         guard !cartLines.isEmpty else { showToast(t("cartIsEmpty")); return }
-        send({ [unowned self] logo in invoiceBlocks(logo) }) { [weak self] in
+        send({ [unowned self] logo in self.invoiceBlocks(logo) }) { [weak self] in
             guard let self = self else { return }
             self.s.invoiceNo += 1
             self.s.cart = []
         }
     }
 
-    func testPrint() { send({ [unowned self] logo in testBlocks(logo) }) }
+    func testPrint() { send({ [unowned self] logo in self.testBlocks(logo) }) }
 
     func printRecharge(code: String, amount: String, onSuccess: @escaping () -> Void) {
         let company = s.company
-        send({ [unowned self] _ in rechargeBlocks(company, code, amount) }, onSuccess: onSuccess)
+        send({ [unowned self] _ in self.rechargeBlocks(company, code, amount) }, onSuccess: onSuccess)
     }
 }
