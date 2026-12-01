@@ -58,6 +58,45 @@ jobs:
           path: appstore/Fatorati-unsigned.ipa
           if-no-files-found: error
 
+  preview:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: appstore
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+
+      - name: Build for simulator
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project Fatorati.xcodeproj -scheme Fatorati -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath simbuild \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -3
+
+      - name: Screenshots (iPad + iPhone)
+        run: |
+          APP=simbuild/Build/Products/Debug-iphonesimulator/Fatorati.app
+          shot() {
+            UDID=$(xcrun simctl list devices available | grep -E "$1" | head -1 | grep -oE '[0-9A-F-]{36}')
+            echo "== $1 -> $UDID"
+            xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b >/dev/null
+            xcrun simctl install "$UDID" "$APP"
+            xcrun simctl launch "$UDID" com.fatorati.invoice
+            sleep 12
+            xcrun simctl io "$UDID" screenshot "$2.png"
+            sips -Z 1100 -s format jpeg -s formatOptions 60 "$2.png" --out "$2.jpg" >/dev/null
+            echo "SHOT_BEGIN $2"; base64 -i "$2.jpg" | fold -w 4000; echo "SHOT_END $2"
+            xcrun simctl shutdown "$UDID"
+          }
+          shot "iPad Air 13|iPad Pro 13|iPad \(A" ipad
+          shot "iPhone 1[67] Pro \(|iPhone 1[67] \(" iphone
+
   upload:
     needs: build
     if: github.event_name == 'workflow_dispatch' && inputs.upload
