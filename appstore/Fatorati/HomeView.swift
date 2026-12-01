@@ -104,7 +104,7 @@ struct HomeView: View {
         let layout = m.s.layout
         let pad: CGFloat = 10
         let usable = width - pad * 2
-        let n = layout == .list ? max(1, Int(usable / 250)) : max(2, min(8, Int(usable / 135)))
+        let n = layout == .list ? max(1, Int(usable / 250)) : max(2, min(6, Int(usable / 150)))
         let cols = Array(repeating: GridItem(.flexible(), spacing: 6), count: n)
         if cat != "all" && cat != "" && m.cat(cat) == nil { DispatchQueue.main.async { cat = "all" } }
         let groups = m.groups(search: search, only: cat == "all" ? nil : cat)
