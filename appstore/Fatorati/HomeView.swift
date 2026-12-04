@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum Route: Hashable { case invoice, items, homeSettings, recharge, log }
+enum Route: Hashable { case invoice, items, homeSettings, about, log }
 
 struct HomeView: View {
     @EnvironmentObject var m: AppModel
@@ -68,8 +68,8 @@ struct HomeView: View {
             Button { route = .invoice } label: { Label(m.t("invoiceSettings"), systemImage: "doc.text") }
             Button { route = .items } label: { Label(m.t("items"), systemImage: "list.bullet") }
             Button { route = .homeSettings } label: { Label(m.t("homeSettings"), systemImage: "square.grid.2x2") }
-            Button { route = .recharge } label: { Label(m.t("balanceReceipt"), systemImage: "creditcard") }
             Button { route = .log } label: { Label(m.t("log"), systemImage: "clock.arrow.circlepath") }
+            Button { route = .about } label: { Label(m.t("aboutPrivacy"), systemImage: "hand.raised") }
             Divider()
             Picker(selection: $m.s.lang) {
                 Text("عربي").tag("ar")
@@ -88,7 +88,7 @@ struct HomeView: View {
             link(.invoice, InvoiceSettingsView())
             link(.items, ItemsView())
             link(.homeSettings, HomeSettingsView())
-            link(.recharge, RechargeView())
+            link(.about, AboutView())
             link(.log, LogView())
         }
         .hidden()

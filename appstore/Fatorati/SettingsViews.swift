@@ -77,52 +77,28 @@ struct HomeSettingsView: View {
     }
 }
 
-struct RechargeView: View {
+struct AboutView: View {
     @EnvironmentObject var m: AppModel
-    @State private var code = ""
-    @State private var amount = ""
+    static let policyURL = URL(string: "https://aliashoor2005-cell.github.io/ios-cat/privacy.html")!
 
     var body: some View {
         Form {
-            Section(header: Text(m.t("chooseCompany"))) {
-                Picker(m.t("chooseCompany"), selection: $m.s.company) {
-                    ForEach(AppModel.companies.map { $0.key }, id: \.self) { k in Text(m.t(k)).tag(k) }
-                }
-                .pickerStyle(.segmented)
+            Section(header: Text(m.t("aboutPrivacy"))) {
+                Text(m.t("privacyText")).font(.subheadline)
+                Link(m.t("privacyLink"), destination: AboutView.policyURL)
+            }
+            Section(header: Text(m.t("bluetoothUse"))) {
+                Text(m.t("bluetoothText")).font(.subheadline)
+            }
+            Section(header: Text(m.t("deleteData"))) {
+                Text(m.t("deleteDataText")).font(.subheadline)
             }
             Section {
-                TextField(m.t("rechargeCode"), text: $code)
-                    .keyboardType(.phonePad)
-                    .onChange(of: code) { v in detectCompany(v) }
-                TextField(m.t("amount"), text: $amount).keyboardType(.decimalPad)
-            } footer: {
-                if !code.isEmpty && digits(code).count < 10 { Text(m.t("codeTooShort")).foregroundColor(.red) }
-            }
-            Section {
-                Button { m.printRecharge(code: digits(code), amount: amount) { code = "" } } label: {
-                    Text(m.t("printReceiptBtn")).bold().frame(maxWidth: .infinity)
-                }
-                .disabled(!valid || m.printing)
+                HStack { Text(m.t("version")); Spacer(); Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0").foregroundColor(.secondary) }
             }
         }
-        .navigationTitle(m.t("balanceReceipt"))
+        .navigationTitle(m.t("aboutPrivacy"))
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private var valid: Bool { digits(code).count >= 10 && AppModel.parseNumber(amount) != nil }
-
-    private func digits(_ s: String) -> String { s.trimmingCharacters(in: .whitespaces) }
-
-    // Pasting a full dial string (e.g. *133*123...#) picks the company itself.
-    private func detectCompany(_ v: String) {
-        let t = v.trimmingCharacters(in: .whitespaces)
-        for c in AppModel.companies where t.hasPrefix(c.prefix) {
-            var rest = String(t.dropFirst(c.prefix.count))
-            if rest.hasSuffix("#") { rest.removeLast() }
-            m.s.company = c.key
-            code = rest
-            return
-        }
     }
 }
 

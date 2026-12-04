@@ -299,30 +299,6 @@ final class AppModel: ObservableObject {
         return b + footerBlocks()
     }
 
-    static let companies: [(key: String, prefix: String, suffix: String)] = [
-        ("zain", "*101#", "#"), ("asia", "*133*", "#"), ("korek", "*221*", "#")
-    ]
-
-    private func rechargeBlocks(_ company: String, _ code: String, _ amount: String) -> [Block] {
-        guard let c = AppModel.companies.first(where: { $0.key == company }) else { return [] }
-        var b: [Block] = [.space(12)]
-        b.append(.text(t(c.key), size: 40, bold: true, center: true))
-        b.append(.text(num(AppModel.parseNumber(amount) ?? 0), size: 36, bold: true, center: true))
-        if !s.settings.shopName.isEmpty { b.append(.text(s.settings.shopName, size: 32, bold: true, center: true)) }
-        b.append(.space(10))
-        b.append(.text("DATE", size: 20, bold: true, center: true))
-        b.append(.text(dateStr("yyyy-MM-dd HH:mm:ss"), size: 26, bold: true, center: true))
-        b.append(.space(16))
-        b.append(.text(t("secretNo"), size: 20, bold: true, center: true))
-        b.append(.text(code, size: 28, bold: true, center: true))
-        b.append(.space(12))
-        b.append(.text(t("howToTop", ["p": c.prefix, "s": c.suffix]), size: 22, bold: true, center: true))
-        b.append(.space(16))
-        b.append(.qr(c.prefix + code + c.suffix, size: 250))
-        b.append(.space(30))
-        return b
-    }
-
     private func send(_ make: @escaping (UIImage?) -> [Block], onSuccess: (() -> Void)? = nil) {
         if printing || printer.isBusy { showToast(t("ev_busy")); return }
         if printer.state == .none && s.lastPrinterId == nil {
@@ -361,9 +337,4 @@ final class AppModel: ObservableObject {
     }
 
     func testPrint() { send({ [unowned self] logo in self.testBlocks(logo) }) }
-
-    func printRecharge(code: String, amount: String, onSuccess: @escaping () -> Void) {
-        let company = s.company
-        send({ [unowned self] _ in self.rechargeBlocks(company, code, amount) }, onSuccess: onSuccess)
-    }
 }

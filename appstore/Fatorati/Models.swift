@@ -86,7 +86,6 @@ struct SavedState: Codable, Equatable {
     var cart: [CartEntry] = []
     var log: [LogEntry] = []
     var settings = Settings()
-    var company = "asia"
     var lastPrinterId: String? = nil
 
     init() {}
@@ -103,7 +102,6 @@ struct SavedState: Codable, Equatable {
         cart = try c.decodeIfPresent([CartEntry].self, forKey: .cart) ?? []
         log = try c.decodeIfPresent([LogEntry].self, forKey: .log) ?? []
         settings = try c.decodeIfPresent(Settings.self, forKey: .settings) ?? Settings()
-        company = try c.decodeIfPresent(String.self, forKey: .company) ?? d.company
         lastPrinterId = try c.decodeIfPresent(String.self, forKey: .lastPrinterId)
     }
 
