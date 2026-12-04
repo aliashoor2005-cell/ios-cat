@@ -396,6 +396,12 @@ struct PrinterSheet: View {
                 } footer: {
                     Text(p.scanning ? m.t("hintSearching") : m.t("hintStart"))
                 }
+                if !p.diagText.isEmpty {
+                    Section(header: Text(m.t("diagnostics"))) {
+                        Text(p.diagText).font(.system(size: 11, design: .monospaced)).textSelection(.enabled)
+                        Button(m.t("copy")) { UIPasteboard.general.string = p.diagText }
+                    }
+                }
                 if !sorted.isEmpty {
                     Section(header: Text(m.t("devices"))) {
                         ForEach(sorted) { d in device(d) }

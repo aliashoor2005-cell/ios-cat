@@ -1,6 +1,8 @@
 // Generated from the iPad app's translations (Resources/index.html), plus native-only keys.
 // Order: Arabic, English, Kurdish (Sorani).
 let STRINGS: [String: [String]] = [
+    "diagnostics": ["معلومات الطابعة (للتشخيص)", "Printer info (diagnostics)", "زانیاری چاپکەر"],
+    "copy": ["نسخ", "Copy", "کۆپی"],
     "aboutPrivacy": ["الخصوصية والمعلومات", "Privacy & About", "نهێنی و زانیاری"],
     "privacyText": ["التطبيق لا يجمع أي بيانات شخصية ولا يرسل أي شيء إلى الإنترنت ولا يحتوي على إعلانات أو تتبع. الأصناف والصور والإعدادات تبقى على جهازك فقط.", "This app collects no personal data, sends nothing over the internet, and has no ads or tracking. Your items, pictures and settings stay on your device only.", "ئەم ئەپە هیچ زانیاری کەسی کۆناکاتەوە و هیچ نانێرێت بۆ ئینتەرنێت و ڕیکلام و شوێنکەوتنی نییە. کاڵا و وێنە و ڕێکخستنەکان تەنها لەسەر ئامێرەکەت دەمێننەوە."],
     "privacyLink": ["سياسة الخصوصية الكاملة", "Full privacy policy", "سیاسەتی نهێنی تەواو"],

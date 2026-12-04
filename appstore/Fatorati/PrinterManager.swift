@@ -22,6 +22,8 @@ final class PrinterManager: NSObject, ObservableObject {
     @Published private(set) var bluetoothOn = false
     @Published private(set) var scanning = false
     @Published private(set) var devices: [FoundDevice] = []
+    @Published private(set) var diagText = ""     // what the printer broadcasts / exposes (to look for a MAC or serial number)
+    private var advInfo: [String: String] = [:]
 
     // set by AppModel
     var onEvent: ((_ code: String, _ extra: [String: String]) -> Void)?
@@ -148,6 +150,19 @@ final class PrinterManager: NSObject, ObservableObject {
         devices.append(FoundDevice(id: pid, name: n, rssi: r, likely: likely))
     }
 
+    private func hex(_ d: Data) -> String { d.map { String(format: "%02X", $0) }.joined(separator: " ") }
+
+    private func describe(_ adv: [String: Any], name: String?) -> String {
+        var out = "name: \(name ?? "-")\n"
+        if let m = adv[CBAdvertisementDataManufacturerDataKey] as? Data { out += "manufacturer data: \(hex(m))\n" }
+        if let u = adv[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID] { out += "services: \(u.map { $0.uuidString }.joined(separator: ", "))\n" }
+        if let sd = adv[CBAdvertisementDataServiceDataKey] as? [CBUUID: Data] {
+            for (k, v) in sd { out += "service data \(k.uuidString): \(hex(v))\n" }
+        }
+        if let tx = adv[CBAdvertisementDataTxPowerLevelKey] { out += "tx power: \(tx)\n" }
+        return out
+    }
+
     private func looksLikeCatPrinter(_ name: String?, _ adv: [String: Any]) -> Bool {
         if let uuids = adv[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID],
            uuids.contains(where: { PrinterManager.services.contains($0) }) { return true }
@@ -271,6 +286,7 @@ extension PrinterManager: CBCentralManagerDelegate, CBPeripheralDelegate {
         scanCallbacks += 1
         let n = (adv[CBAdvertisementDataLocalNameKey] as? String) ?? p.name
         let pid = p.identifier.uuidString
+        if looksLikeCatPrinter(n, adv) { advInfo[pid] = describe(adv, name: n) }
         if let d = devices.first(where: { $0.id == pid }), !(d.name.isEmpty && n?.isEmpty == false) { return }
         report(p, name: n, rssi: RSSI.intValue, likely: looksLikeCatPrinter(n, adv))
     }
@@ -301,6 +317,8 @@ extension PrinterManager: CBCentralManagerDelegate, CBPeripheralDelegate {
 
     func peripheral(_ p: CBPeripheral, didDiscoverServices error: Error?) {
         let found = (p.services ?? []).filter { PrinterManager.services.contains($0.uuid) }
+        diagText = "id: \(p.identifier.uuidString)\n" + (advInfo[p.identifier.uuidString] ?? "") +
+            "gatt services: \((p.services ?? []).map { $0.uuid.uuidString }.joined(separator: ", "))\n"
         if found.isEmpty {
             central?.cancelPeripheralConnection(p)
             peripheral = nil
@@ -309,10 +327,15 @@ extension PrinterManager: CBCentralManagerDelegate, CBPeripheralDelegate {
             refreshState()
             return
         }
-        for s in found { p.discoverCharacteristics(nil, for: s) }
+        for s in p.services ?? [] { p.discoverCharacteristics(nil, for: s) }
     }
 
     func peripheral(_ p: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
+        if !PrinterManager.services.contains(service.uuid) {
+            // other services (e.g. Device Information 180A): read what is readable for the diagnostics
+            for ch in service.characteristics ?? [] where ch.properties.contains(.read) { p.readValue(for: ch) }
+            return
+        }
         for ch in service.characteristics ?? [] {
             if ch.uuid == PrinterManager.writeUUID { writeChar = ch }
             else if ch.properties.contains(.notify) { p.setNotifyValue(true, for: ch) }
@@ -325,5 +348,9 @@ extension PrinterManager: CBCentralManagerDelegate, CBPeripheralDelegate {
         if pending != nil { beginSending() }
     }
 
-    func peripheral(_ p: CBPeripheral, didUpdateValueFor ch: CBCharacteristic, error: Error?) {}
+    func peripheral(_ p: CBPeripheral, didUpdateValueFor ch: CBCharacteristic, error: Error?) {
+        guard let d = ch.value, !PrinterManager.services.contains(ch.service?.uuid ?? CBUUID()) || ch.uuid != PrinterManager.writeUUID else { return }
+        let text = String(data: d, encoding: .utf8)?.trimmingCharacters(in: .controlCharacters) ?? ""
+        diagText += "\(ch.uuid.uuidString): \(hex(d))" + (text.isEmpty ? "" : "  \"\(text)\"") + "\n"
+    }
 }
